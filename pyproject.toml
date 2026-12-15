@@ -1,0 +1,30 @@
+[project]
+name = "omni-nano-x"
+version = "0.1.0"
+description = "Karpathy-Style Autoresearch Pretraining (Muon, RoPE, QK-Norm, Triton), SAE Mechanistic Interpretability & On-Device INT4 Edge Profiler"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26.4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "bandit>=1.7.10",
+]
+gpu = [
+    "torch>=2.4.0",
+    "lm-eval>=0.4.5",
+]
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
