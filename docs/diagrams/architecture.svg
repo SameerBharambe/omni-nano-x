@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 390" width="1200" height="390" role="img">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#A78BFA"/>
+    </marker>
+    <style>
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-weight: 700; fill: #F8FAFC; }
+      .sub { font-family: "JetBrains Mono", Consolas, monospace; font-weight: 600; fill: #A78BFA; letter-spacing: 1px; }
+      .card-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-weight: 700; font-size: 16px; fill: #F8FAFC; }
+      .card-body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-weight: 400; font-size: 13px; fill: #CBD5E1; }
+      .mono-sm { font-family: "JetBrains Mono", Consolas, monospace; font-size: 12px; fill: #94A3B8; }
+      .metric-val { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-weight: 700; font-size: 28px; }
+      .metric-lbl { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-weight: 600; font-size: 13px; fill: #CBD5E1; }
+    </style>
+  </defs>
+  <rect width="1200" height="390" rx="16" fill="#0E091A"/>
+  <rect x="0" y="0" width="1200" height="5" fill="#A78BFA"/>
+
+  <text x="48" y="48" class="sub" font-size="12">SYSTEM ARCHITECTURE  //  OMNINANO-X</text>
+  <text x="48" y="80" class="title" font-size="24">PyTorch MicroGPT (Muon, MLA 8x KV, Aux-Free MoE), Autoresearch, TopK SAE & INT4</text>
+  <rect x="48.0" y="112" width="255.0" height="205" rx="14" fill="#1A112E" stroke="#A78BFA" stroke-width="2"/>
+  <text x="66.0" y="146" class="sub" font-size="11" fill="#A78BFA">STAGE 01</text>
+  <text x="66.0" y="176" class="card-title">PyTorch MicroGPT</text>
+  <line x1="66.0" y1="192" x2="285.0" y2="192" stroke="#1E293B" stroke-width="1"/>
+  <text x="66.0" y="226" class="card-body">RoPE, QK-Norm, SwiGLU</text>
+  <text x="66.0" y="254" class="card-body">Muon (NS-5) + AdamW</text>
+  <line x1="307.0" y1="214.5" x2="327.0" y2="214.5" stroke="#A78BFA" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="331.0" y="112" width="255.0" height="205" rx="14" fill="#1A112E" stroke="#38BDF8" stroke-width="2"/>
+  <text x="349.0" y="146" class="sub" font-size="11" fill="#38BDF8">STAGE 02</text>
+  <text x="349.0" y="176" class="card-title">MLA + AuxFreeMoE</text>
+  <line x1="349.0" y1="192" x2="568.0" y2="192" stroke="#1E293B" stroke-width="1"/>
+  <text x="349.0" y="226" class="card-body">Low-rank KV c_kv (8x)</text>
+  <text x="349.0" y="254" class="card-body">Bias-balanced MoE (-68% CV)</text>
+  <line x1="590.0" y1="214.5" x2="610.0" y2="214.5" stroke="#A78BFA" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="614.0" y="112" width="255.0" height="205" rx="14" fill="#1A112E" stroke="#34D399" stroke-width="2"/>
+  <text x="632.0" y="146" class="sub" font-size="11" fill="#34D399">STAGE 03</text>
+  <text x="632.0" y="176" class="card-title">Autoresearch Loop</text>
+  <line x1="632.0" y1="192" x2="851.0" y2="192" stroke="#1E293B" stroke-width="1"/>
+  <text x="632.0" y="226" class="card-body">program.md hypotheses</text>
+  <text x="632.0" y="254" class="card-body">val_bpb commit / revert</text>
+  <line x1="873.0" y1="214.5" x2="893.0" y2="214.5" stroke="#A78BFA" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="897.0" y="112" width="255.0" height="205" rx="14" fill="#1A112E" stroke="#22D3EE" stroke-width="2"/>
+  <text x="915.0" y="146" class="sub" font-size="11" fill="#22D3EE">STAGE 04</text>
+  <text x="915.0" y="176" class="card-title">SAE + INT4 Edge</text>
+  <line x1="915.0" y1="192" x2="1134.0" y2="192" stroke="#1E293B" stroke-width="1"/>
+  <text x="915.0" y="226" class="card-body">TopK L0=6 + logit patching</text>
+  <text x="915.0" y="254" class="card-body">Group-32 INT8 / INT4</text>
+  <text x="48" y="364" class="mono-sm">Verified: 6/6 pytest  |  0 Bandit issues  |  PyTorch CPU verified + Modal T4 / USC CARC GPU ready</text>
+</svg>
