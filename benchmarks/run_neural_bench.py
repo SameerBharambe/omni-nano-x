@@ -9,6 +9,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from omni_nano_x.distill import run_logit_distillation_benchmark
 from omni_nano_x.edge_quant import profile_edge_quantization
 from omni_nano_x.gpt_model import train_micro_gpt_comparison
 from omni_nano_x.sae_interp import TopKSparseAutoencoder, causal_activation_patch
@@ -40,6 +41,7 @@ def main() -> None:
 
     q8 = profile_edge_quantization(neural.fc_weight, acts[:16], bits=8)
     q4 = profile_edge_quantization(neural.fc_weight, acts[:16], bits=4)
+    dist = run_logit_distillation_benchmark()
 
     print("=== OmniNano-X PyTorch MicroGPT Neural Verification ===")
     print(
@@ -53,6 +55,9 @@ def main() -> None:
     )
     print(
         f"Real Weight Quantization      : INT8 cos={q8.cosine_retention} ({q8.quant_mb}MB) | INT4 cos={q4.cosine_retention} ({q4.quant_mb}MB)"
+    )
+    print(
+        f"Logit KL Distillation (tau=1.5): Teacher={dist.teacher_val_bpb} | Student_CE={dist.student_ce_only_val_bpb} | ForwardKL={dist.student_forward_kl_val_bpb} | ReverseKL={dist.student_reverse_kl_val_bpb}"
     )
 
 

@@ -1,7 +1,7 @@
 # OmniNano-X: Newton-Schulz Muon Pretraining, Multi-Head Latent Attention, Aux-Free MoE, and Residual SAE Patching
 
 **Author:** Sameer Satish Bharambe  
-**License:** MIT  
+**License:** All Rights Reserved (Source-Available Evaluation Only)  
 **Source & Benchmarks:** [`src/omni_nano_x/`](../src/omni_nano_x/) · [`benchmarks/`](../benchmarks/) · [`LaTeX Source (paper.tex)`](paper.tex)
 
 ---

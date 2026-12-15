@@ -1,0 +1,32 @@
+name: Apple Silicon Swift & MLX Metal GPU CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apple-silicon-gpu:
+    name: Swift + MLX Metal GPU (Apple Silicon)
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v6
+      - name: Swift Quantization Unit Tests
+        run: |
+          swift --version
+          swift test --package-path apple_silicon
+      - name: Swift Group-32 INT4 Outlier Benchmark
+        run: swift run --package-path apple_silicon -c release swift-quant-bench
+      - uses: astral-sh/setup-uv@v7
+      - name: Run MLX Metal GPU Benchmark
+        run: |
+          uv python install 3.12
+          uv run --python 3.12 --with mlx --with numpy python apple_silicon/bench_mlx_metal.py

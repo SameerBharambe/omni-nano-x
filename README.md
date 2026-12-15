@@ -2,8 +2,9 @@
 
 [![CI](https://github.com/SameerBharambe/omni-nano-x/actions/workflows/ci.yml/badge.svg)](https://github.com/SameerBharambe/omni-nano-x/actions/workflows/ci.yml)
 [![Interactive Architecture](https://img.shields.io/badge/GitDiagram-Interactive_Map-A78BFA.svg)](https://gitdiagram.com/SameerBharambe/omni-nano-x)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/pytest-6%20passed-brightgreen.svg)](tests/)
+[![Apple Silicon CI](https://github.com/SameerBharambe/omni-nano-x/actions/workflows/apple-silicon.yml/badge.svg)](https://github.com/SameerBharambe/omni-nano-x/actions/workflows/apple-silicon.yml)
+[![License: Evaluation Only](https://img.shields.io/badge/License-All_Rights_Reserved_(Eval_Only)-red.svg)](LICENSE)
+[![Tests](https://img.shields.io/badge/pytest-7%20passed-brightgreen.svg)](tests/)
 [![Security: Bandit](https://img.shields.io/badge/security-bandit%200%20issues-brightgreen.svg)](.github/workflows/ci.yml)
 
 **Faster LLM pretraining, 8x smaller KV memory, automated hypothesis search, circuit-level interpretability, and outlier-safe 4-bit compression.** Pure, readable PyTorch + Triton code without heavy framework boilerplate.
@@ -32,6 +33,8 @@ Building efficient language models involves four headaches that usually live in 
 | **Sparse MoE Load Skew** | Biased Experts (`CV = 0.7536`) | Out-of-graph bias steering | **`CV = 0.2414` (`-68.0%`)** | `AuxFreeMoELayer` (15 steps) |
 | **Circuit Interpretability** | Initial SAE MSE `6.8242` | `TopK SAE (L0=6)` + Patching | **MSE `0.4691`, Patch Recov `1.0511`** | Layer-1 residual stream |
 | **Outlier `INT4` Edge Retention** | Naive Per-Tensor `INT4` (`0.4256`) | Group-32 Symmetric `INT4` | **`0.99538` cos (`8x` shrink)** | Structured `18x` outlier row |
+| **Logit KL Distillation ($\tau=1.5$)** | Student CE-Only (`1.7603`) | Teacher-to-Student Forward/Reverse KL | **`1.6371` (`-0.1232` `val_bpb`)** | Teacher `0.1343`, 45-step student |
+| **Apple Silicon (`Swift` + `MLX`)** | Python CPU only | `OmniQuantSwift` + `mlx` Metal GPU | **`swift test` + M1 Metal GPU CI** | Native `macos-15` GitHub Actions |
 
 ---
 
@@ -62,6 +65,7 @@ flowchart LR
 | **Autoresearch Gate** | [`autoresearch.py`](src/omni_nano_x/autoresearch.py), [`program.md`](program.md) | `run_autoresearch_loop` | Deterministic commit/revert strictly gated by scalar `val_bpb` improvement |
 | **Mechanistic SAE** | [`sae_interp.py`](src/omni_nano_x/sae_interp.py) | `TopKSparseAutoencoder`, `causal_activation_patch` | Enforces exact $L_0=k$ active latents + unit-$\ell_2$ decoder renormalization every step |
 | **Edge Quant & Triton** | [`edge_quant.py`](src/omni_nano_x/edge_quant.py), [`triton_kernels.py`](src/omni_nano_x/triton_kernels.py) | `profile_edge_quantization`, `fused_rmsnorm_swiglu_kernel` | 32-element group symmetric quantization + exact NumPy parity reference for Triton |
+| **Distillation & Apple Silicon** | [`distill.py`](src/omni_nano_x/distill.py), [`apple_silicon/`](apple_silicon/) | `run_logit_distillation_benchmark`, `GroupQuantizer`, `bench_mlx_metal.py` | Forward/Reverse KL logit distillation (`1.7603 -> 1.6371`) + Native Swift & `MLX` M1 Metal GPU CI |
 | **Cloud GPU Harnesses** | [`run_gpu_eval.py`](benchmarks/run_gpu_eval.py), [`submit_carc.sh`](benchmarks/submit_carc.sh) | CUDA + Triton + Modal T4 runners | Ready to drop onto Colab/Kaggle T4, Modal, or Slurm clusters for CUDA timings |
 
 ---
