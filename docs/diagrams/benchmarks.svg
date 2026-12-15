@@ -11,33 +11,33 @@
   </defs>
   <rect width="1200" height="430" rx="16" fill="#0E091A"/>
   <rect x="0" y="0" width="1200" height="5" fill="#A78BFA"/>
-  <text x="48" y="46" class="sub" font-size="12">MEASURED BENCHMARKS  //  OMNINANO-X</text>
-  <text x="48" y="76" class="title" font-size="22">Measured Impact: Pretraining Convergence, KV Shrink &amp; Outlier INT4</text>
+  <text x="48" y="46" class="sub" font-size="12">MEASURED BENCHMARKS  |  OMNINANO-X</text>
+  <text x="48" y="76" class="title" font-size="22">Measured Impact: Pretraining, Logit Distillation, MoE &amp; Outlier INT4</text>
   <rect x="48" y="100" width="261" height="115" rx="12" fill="#1A112E" stroke="#A78BFA" stroke-width="1.8"/>
   <text x="68" y="148" class="metric-val" fill="#A78BFA">0.1457</text>
   <text x="68" y="176" class="metric-lbl">Muon val_bpb (45st)</text>
   <text x="68" y="198" class="mono-sm">vs 2.4458 AdamW (-94%)</text>
   <rect x="329" y="100" width="261" height="115" rx="12" fill="#1A112E" stroke="#38BDF8" stroke-width="1.8"/>
-  <text x="349" y="148" class="metric-val" fill="#38BDF8">8.0x</text>
-  <text x="349" y="176" class="metric-lbl">MLA KV Compression</text>
-  <text x="349" y="198" class="mono-sm">96 -&gt; 12 latent dims/tok</text>
+  <text x="349" y="148" class="metric-val" fill="#38BDF8">1.6371</text>
+  <text x="349" y="176" class="metric-lbl">KL Distilled Student</text>
+  <text x="349" y="198" class="mono-sm">vs 1.7603 CE-only (-0.123)</text>
   <rect x="610" y="100" width="261" height="115" rx="12" fill="#1A112E" stroke="#34D399" stroke-width="1.8"/>
-  <text x="630" y="148" class="metric-val" fill="#34D399">-68.0%</text>
-  <text x="630" y="176" class="metric-lbl">Aux-Free MoE Skew</text>
-  <text x="630" y="198" class="mono-sm">Load CV: 0.7536 -&gt; 0.2414</text>
+  <text x="630" y="148" class="metric-val" fill="#34D399">8.0x</text>
+  <text x="630" y="176" class="metric-lbl">MLA KV Shrink + MoE</text>
+  <text x="630" y="198" class="mono-sm">CV 0.7536 -&gt; 0.2414 (-68%)</text>
   <rect x="891" y="100" width="261" height="115" rx="12" fill="#1A112E" stroke="#FBBF24" stroke-width="1.8"/>
   <text x="911" y="148" class="metric-val" fill="#FBBF24">0.9954</text>
   <text x="911" y="176" class="metric-lbl">Group-32 INT4 Cos</text>
   <text x="911" y="198" class="mono-sm">vs 0.4256 Naive INT4 Outliers</text>
   <rect x="48" y="242" width="1104" height="168" rx="12" fill="#1A112E" stroke="#1E293B" stroke-width="1.5"/>
-  <text x="70" y="280" class="card-title" font-size="14">45-Step MicroGPT val_bpb (Lower is better)</text>
-  <rect x="420" y="266" width="500.0" height="14" rx="4" fill="#475569"/>
+  <text x="70" y="280" class="card-title" font-size="14">45-Step MicroGPT val_bpb (Lower better)</text>
+  <rect x="440" y="266" width="480.0" height="14" rx="4" fill="#475569"/>
   <text x="930.0" y="278" class="mono-sm">Pure AdamW: 2.4458 val_bpb</text>
-  <rect x="420" y="290" width="29.8" height="14" rx="4" fill="#A78BFA"/>
-  <text x="459.8" y="302" class="sub" font-size="12">Muon+AdamW: 0.1457 (-94%)</text>
-  <text x="70" y="358" class="card-title" font-size="14">INT4 Cosine Under Outliers (Higher is better)</text>
-  <rect x="420" y="344" width="212.8" height="14" rx="4" fill="#475569"/>
-  <text x="642.8" y="356" class="mono-sm">Naive Per-Tensor: 0.4256</text>
-  <rect x="420" y="368" width="497.7" height="14" rx="4" fill="#A78BFA"/>
-  <text x="927.7" y="380" class="sub" font-size="12">Group-32 Quant: 0.9954 (+134%)</text>
+  <rect x="440" y="290" width="28.6" height="14" rx="4" fill="#A78BFA"/>
+  <text x="478.6" y="302" class="sub" font-size="12">Muon+AdamW: 0.1457 (-94%)</text>
+  <text x="70" y="358" class="card-title" font-size="14">INT4 Cosine Under Outliers (Higher better)</text>
+  <rect x="440" y="344" width="204.3" height="14" rx="4" fill="#475569"/>
+  <text x="654.3" y="356" class="mono-sm">Naive Per-Tensor: 0.4256</text>
+  <rect x="440" y="368" width="477.8" height="14" rx="4" fill="#A78BFA"/>
+  <text x="927.8" y="380" class="sub" font-size="12">Group-32 Quant: 0.9954 (+134%)</text>
 </svg>

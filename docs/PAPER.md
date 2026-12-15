@@ -62,7 +62,8 @@ Quantizing across an entire matrix fails when isolated channels spike in amplitu
 | KV Cache Footprint (`MLA`) | `96` dims/tok | **`12` dims/tok (`8.0x`)** | `kv_latent_dim=12`, RoPE + QK-Norm |
 | MoE Load Skew (`AuxFreeMoE`) | `CV = 0.7536` | **`CV = 0.2414` (`-68.0%`)** | 15 steps, `n_experts=4, top_k=2` |
 | Transformer Layer-1 `TopK SAE` | `6.8242` MSE | **`0.4691` MSE, `1.0511` recovery** | `L0 = 6`, real residual stream |
-| INT4 Under Magnitude Outliers | `0.42555` (Per-Tensor) | **`0.99538` (Group-32)** | `0.125 MB` vs `1.00 MB` FP32 |
+| Outlier `INT4` Retention | `0.42555` (Per-Tensor) | **`0.99538` (Group-32)** | `0.125 MB` vs `1.00 MB` FP32 |
+| Logit KL Distillation ($\tau=1.5$) | `1.7603` (Student CE) | **`1.6371` (Forward KL)** / `1.7454` (Reverse KL) | Teacher `0.1343`, 45-step student |
 | MLP Gate Quantization | FP32 | **INT8 `0.99999`, INT4 `0.99528`** | Real trained `MicroGPT` `w_gate` |
 
 *(During testing, passing non-contiguous `data[:36, 1:]` triggered a `.view(-1)` `RuntimeError`; replacing it with `.reshape(-1)` fixed arbitrary batch slicing cleanly.)*

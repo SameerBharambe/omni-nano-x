@@ -53,6 +53,7 @@ MLA KV Cache Width & $96$ dims/tok & $\mathbf{12}$ dims/tok & $8.0\times$ reduct
 Aux-Free MoE Load CV & $0.7536$ & $\mathbf{0.2414}$ & $-68.0\%$ skew \\
 Layer-1 TopK SAE ($L_0=6$) & $6.8242$ MSE & $0.4691$ MSE & $1.0511$ patch recov. \\
 INT4 Under Magnitude Outliers & $0.42555$ (Per-Tensor) & $\mathbf{0.99538}$ (Group-32) & $+0.5698$ cosine \\
+Logit KL Distillation ($\tau=1.5$) & $1.7603$ (Student CE) & $\mathbf{1.6371}$ (Forward KL) & Teacher $0.1343$ \\
 \bottomrule
 \end{tabular}
 \end{table}

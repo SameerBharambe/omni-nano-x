@@ -13,34 +13,34 @@
   </defs>
   <rect width="1200" height="390" rx="16" fill="#0E091A"/>
   <rect x="0" y="0" width="1200" height="5" fill="#A78BFA"/>
-  <text x="48" y="46" class="sub" font-size="12">HIGH-LEVEL DESIGN  //  OMNINANO-X</text>
-  <text x="48" y="78" class="title" font-size="22">HLD: MicroGPT Pretraining, Autoresearch, SAE &amp; Edge INT4 Stack</text>
+  <text x="48" y="46" class="sub" font-size="12">HIGH-LEVEL DESIGN  |  OMNINANO-X</text>
+  <text x="48" y="78" class="title" font-size="22">High-Level Design: Pretraining, Distillation, Interpretability &amp; Edge Quant</text>
   <rect x="48" y="112" width="255" height="205" rx="14" fill="#1A112E" stroke="#A78BFA" stroke-width="2"/>
   <text x="66" y="144" class="sub" font-size="11" fill="#A78BFA">01 PRETRAIN</text>
   <text x="66" y="174" class="card-title">MicroGPT + Muon</text>
   <line x1="66" y1="190" x2="285" y2="190" stroke="#1E293B" stroke-width="1"/>
   <text x="66" y="224" class="card-body">RoPE + QK-Norm + SwiGLU</text>
-  <text x="66" y="252" class="card-body">Newton-Schulz 5-step Muon</text>
+  <text x="66" y="252" class="card-body">Muon val_bpb 0.1457</text>
   <line x1="307" y1="214.5" x2="327" y2="214.5" stroke="#A78BFA" stroke-width="2.5" marker-end="url(#arrow)"/>
   <rect x="331" y="112" width="255" height="205" rx="14" fill="#1A112E" stroke="#34D399" stroke-width="2"/>
-  <text x="349" y="144" class="sub" font-size="11" fill="#34D399">02 COMPRESS</text>
-  <text x="349" y="174" class="card-title">MLA + AuxFreeMoE</text>
+  <text x="349" y="144" class="sub" font-size="11" fill="#34D399">02 DISTILL</text>
+  <text x="349" y="174" class="card-title">Logit KL + MLA</text>
   <line x1="349" y1="190" x2="568" y2="190" stroke="#1E293B" stroke-width="1"/>
-  <text x="349" y="224" class="card-body">8.0x smaller KV cache c_kv</text>
-  <text x="349" y="252" class="card-body">Dynamic bias (-68% load CV)</text>
+  <text x="349" y="224" class="card-body">8.0x KV cache shrink</text>
+  <text x="349" y="252" class="card-body">Forward KL 1.76 -&gt; 1.64</text>
   <line x1="590" y1="214.5" x2="610" y2="214.5" stroke="#A78BFA" stroke-width="2.5" marker-end="url(#arrow)"/>
   <rect x="614" y="112" width="255" height="205" rx="14" fill="#1A112E" stroke="#A78BFA" stroke-width="2"/>
   <text x="632" y="144" class="sub" font-size="11" fill="#A78BFA">03 SEARCH</text>
-  <text x="632" y="174" class="card-title">Autoresearch Loop</text>
+  <text x="632" y="174" class="card-title">Autoresearch</text>
   <line x1="632" y1="190" x2="851" y2="190" stroke="#1E293B" stroke-width="1"/>
-  <text x="632" y="224" class="card-body">Tests real model variants</text>
-  <text x="632" y="252" class="card-body">Auto commit/revert val_bpb</text>
+  <text x="632" y="224" class="card-body">Real PyTorch commit/revert</text>
+  <text x="632" y="252" class="card-body">AuxFreeMoE -68% load CV</text>
   <line x1="873" y1="214.5" x2="893" y2="214.5" stroke="#A78BFA" stroke-width="2.5" marker-end="url(#arrow)"/>
   <rect x="897" y="112" width="255" height="205" rx="14" fill="#1A112E" stroke="#34D399" stroke-width="2"/>
   <text x="915" y="144" class="sub" font-size="11" fill="#34D399">04 DEPLOY</text>
-  <text x="915" y="174" class="card-title">SAE + Group-32 INT4</text>
+  <text x="915" y="174" class="card-title">SAE + Swift/INT4</text>
   <line x1="915" y1="190" x2="1134" y2="190" stroke="#1E293B" stroke-width="1"/>
   <text x="915" y="224" class="card-body">TopK L0=6 causal patch 1.05</text>
-  <text x="915" y="252" class="card-body">INT4 0.9954 under outliers</text>
-  <text x="48" y="362" class="mono-sm">Verified: 6/6 pytest | 0 Bandit SAST | PyTorch CPU Verified + Modal T4 / Triton GPU Scripts</text>
+  <text x="915" y="252" class="card-body">Group-32 INT4 0.9954 + MLX</text>
+  <text x="48" y="362" class="mono-sm">Verified: 7/7 pytest | 0 Bandit SAST | PyTorch KL Distill + Swift &amp; Apple MLX Metal CI</text>
 </svg>
