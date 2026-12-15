@@ -1,6 +1,24 @@
 # OmniNano-X
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/)
+[![Tests](https://img.shields.io/badge/pytest-4%20passed-brightgreen.svg)](tests/)
+[![Security: Bandit](https://img.shields.io/badge/security-bandit%200%20issues-brightgreen.svg)](.github/workflows/ci.yml)
+
 **Modernized Pretraining (`Muon`, RoPE, QK-Norm, Triton), Karpathy `autoresearch` Loop, SAE Mechanistic Interpretability & INT4 Edge Profiler**
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Program["program.md Hypotheses"] --> Auto["Autoresearch Loop (Time-Boxed)"]
+    Auto --> Pretrain["Pretrain Engine (Muon vs AdamW + RoPE + Triton)"]
+    Pretrain --> Check["Evaluate val_bpb + MFU"]
+    Check -->|"val_bpb Improved"| Commit["git commit"]
+    Check -->|"Regressed"| Revert["git revert"]
+    Commit --> Interp["TopK SAE + Causal Activation Patching"]
+    Commit --> Edge["INT8 / INT4 Group Quantization Profiler"]
+```
 
 ## Modules
 
