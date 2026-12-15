@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import numpy as np
 
-
 try:
     import triton  # type: ignore
     import triton.language as tl  # type: ignore

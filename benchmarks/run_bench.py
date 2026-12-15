@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import numpy as np
 
@@ -52,9 +52,15 @@ def main() -> None:
     print("=== OmniNano-X Benchmark Report ===")
     print(f"Muon vs AdamW (45 steps): Muon_MSE={loss_muon} | AdamW_MSE={loss_adam}")
     print(f"Pretrain Telemetry      : MFU@H100(est)={mfu} | val_bpb(CE=3.28)={bpb}")
-    print("Autoresearch Loop       : " + " | ".join(f"{d.name}:{d.action}({d.val_bpb})" for d in auto))
-    print(f"TopK SAE Interp (L0=6)  : MSE {mse_init:.4f} -> {mse_final:.4f} | CausalPatchRecovery={attr.causal_recovery_ratio}")
-    print(f"Edge Quantization       : INT8 cos={p8.cosine_retention} ({p8.quant_mb}MB) | INT4 cos={p4.cosine_retention} ({p4.quant_mb}MB)")
+    print(
+        "Autoresearch Loop       : " + " | ".join(f"{d.name}:{d.action}({d.val_bpb})" for d in auto)
+    )
+    print(
+        f"TopK SAE Interp (L0=6)  : MSE {mse_init:.4f} -> {mse_final:.4f} | CausalPatchRecovery={attr.causal_recovery_ratio}"
+    )
+    print(
+        f"Edge Quantization       : INT8 cos={p8.cosine_retention} ({p8.quant_mb}MB) | INT4 cos={p4.cosine_retention} ({p4.quant_mb}MB)"
+    )
 
 
 if __name__ == "__main__":

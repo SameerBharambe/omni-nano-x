@@ -2,10 +2,16 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/)
-[![Tests](https://img.shields.io/badge/pytest-4%20passed-brightgreen.svg)](tests/)
+[![Tests](https://img.shields.io/badge/pytest-5%20passed-brightgreen.svg)](tests/)
 [![Security: Bandit](https://img.shields.io/badge/security-bandit%200%20issues-brightgreen.svg)](.github/workflows/ci.yml)
 
 **Modernized Pretraining (`Muon`, RoPE, QK-Norm, Triton), Karpathy `autoresearch` Loop, SAE Mechanistic Interpretability & INT4 Edge Profiler**
+
+## Showcase Video & Architecture Deck
+
+- **1080p Showcase Video:** [`docs/media/showcase.mp4`](docs/media/showcase.mp4) · [Watch / Download on invideo](https://invideo.io/@sameer-752815/2027-ai-systems-portfolio-aegistrust-geocausalengine-omninan/notebook/seq-6.1)
+- **Architecture Deck (PDF / Canva):** [`docs/media/architecture-deck.pdf`](docs/media/architecture-deck.pdf) · [View in Canva](https://canva.link/ur8qx5bs6f8uzxa)
+- **Engineering Writeup:** [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 
 ## Architecture
 
@@ -32,18 +38,29 @@ flowchart LR
 4. **On-Device INT4/INT8 Edge & Multimodal Alignment (`edge_quant.py`):**
    - Group-wise INT8/INT4 symmetric weight quantization profiling **model size (MB)**, **cosine retention**, and **quantization fragility**.
 
-## Quickstart
+## Quickstart & CI Checks
 
 ```bash
 uv venv --python 3.12
 uv pip install -e ".[dev]"
-uv run pytest -v
+uv run ruff check src tests benchmarks
+uv run ruff format --check src tests benchmarks
+uv run bandit -r src/ -ll
+uv run pytest -v --cov=omni_nano_x
 uv run python benchmarks/run_bench.py
+```
+
+### GPU Scaling (Modal T4 / USC CARC / Kaggle T4)
+
+```bash
+uv run python benchmarks/run_gpu_eval.py --device cuda --json-out gpu_results.json
+# Or via Modal:
+uv run modal run benchmarks/run_gpu_eval.py
 ```
 
 ## Verified Local Benchmark & Test Results (CPU Reference Suite)
 
-- **Test Suite:** `4/4` passing (`uv run pytest -v`).
+- **Test Suite:** `5/5` passing (`uv run pytest -v`).
 - **Shift-Left SAST:** `0` Medium/High issues (`uv run bandit -r src/ -ll`).
 - **Benchmark (`benchmarks/run_bench.py`):**
   - `Muon` vs. `AdamW` (ill-conditioned 2-layer factorization, 45 steps): `Muon_MSE = 0.2473`, `AdamW_MSE = 0.0665`

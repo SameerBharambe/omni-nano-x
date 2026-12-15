@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable, Dict, List
 
 
 @dataclass(frozen=True)
 class ExperimentProposal:
     name: str
-    params: Dict[str, object]
+    params: dict[str, object]
 
 
 @dataclass(frozen=True)
@@ -22,12 +22,12 @@ class ExperimentDecision:
 
 def run_autoresearch_loop(
     baseline_val_bpb: float,
-    proposals: List[ExperimentProposal],
+    proposals: list[ExperimentProposal],
     runner_fn: Callable[[ExperimentProposal], float],
-) -> List[ExperimentDecision]:
+) -> list[ExperimentDecision]:
     """Commits improvements to scalar `val_bpb` and reverts regressions automatically."""
     best = baseline_val_bpb
-    history: List[ExperimentDecision] = []
+    history: list[ExperimentDecision] = []
 
     for prop in proposals:
         score = runner_fn(prop)

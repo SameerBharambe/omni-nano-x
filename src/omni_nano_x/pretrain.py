@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import math
-from typing import Tuple
 
 import numpy as np
 
@@ -72,7 +71,7 @@ def estimate_mfu(
     return round(achieved / max(1.0, peak_gpu_flops), 4)
 
 
-def muon_vs_adamw_toy_benchmark(steps: int = 80, seed: int = 42) -> Tuple[float, float]:
+def muon_vs_adamw_toy_benchmark(steps: int = 80, seed: int = 42) -> tuple[float, float]:
     """Benchmarks Muon orthogonalized momentum vs AdamW on ill-conditioned 2-layer factorization."""
     rng = np.random.default_rng(seed)
     u, _, vh = np.linalg.svd(rng.normal(size=(24, 24)))
@@ -111,7 +110,7 @@ def muon_vs_adamw_toy_benchmark(steps: int = 80, seed: int = 42) -> Tuple[float,
             v[:] = 0.999 * v + 0.001 * (g * g)
             m_hat = m / (1.0 - 0.9**step)
             v_hat = v / (1.0 - 0.999**step)
-            w -= 0.02 * m_hat / (np.sqrt(v_hat) + 1e-8)
+            w[:] -= 0.02 * m_hat / (np.sqrt(v_hat) + 1e-8)
 
     loss_muon = float(np.mean((x_in @ w1_m @ w2_m - y_target) ** 2))
     loss_adam = float(np.mean((x_in @ w1_a @ w2_a - y_target) ** 2))

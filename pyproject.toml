@@ -11,10 +11,13 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest>=8.3.0",
+    "pytest-cov>=5.0.0",
     "bandit>=1.7.10",
+    "ruff>=0.7.0",
 ]
 gpu = [
     "torch>=2.4.0",
+    "triton>=3.0.0",
     "lm-eval>=0.4.5",
 ]
 
@@ -28,3 +31,15 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+addopts = "--strict-markers"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "PLW"]
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["omni_nano_x"]

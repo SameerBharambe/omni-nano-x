@@ -83,3 +83,21 @@ def test_edge_int4_and_int8_quantization_profiler() -> None:
     p4 = profile_edge_quantization(w, x, bits=4)
     assert p8.compression_ratio == 4.0 and p8.cosine_retention > 0.999
     assert p4.compression_ratio == 8.0 and p4.cosine_retention > 0.98
+
+
+def test_gpu_eval_cpu_fallback_runner() -> None:
+    import json
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    script = Path(__file__).resolve().parents[1] / "benchmarks" / "run_gpu_eval.py"
+    proc = subprocess.run(
+        [sys.executable, str(script), "--device", "cpu", "--steps", "10"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    payload = json.loads(proc.stdout)
+    assert payload["device_resolved"] == "cpu"
+    assert payload["int4_cosine"] > 0.98

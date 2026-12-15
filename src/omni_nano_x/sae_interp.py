@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable, Tuple
 
 import numpy as np
 
@@ -36,7 +36,7 @@ class TopKSparseAutoencoder:
         out[rows, idx] = pre[rows, idx]
         return out
 
-    def forward(self, acts: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    def forward(self, acts: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         latents = self.encode(acts)
         recon = latents @ self.w_dec + self.b_dec
         return recon, latents

@@ -1,14 +1,46 @@
-name: OmniNano-X CI
+name: OmniNano-X CI & Research Verification
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  verify:
+  lint-and-sast:
+    name: Lint, Format & SAST
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v4
-      - run: uv python install 3.12 && uv venv --python 3.12 && uv pip install -e ".[dev]"
-      - run: uv run pytest -v
-      - run: uv run bandit -r src/ -ll
-      - run: uv run python benchmarks/run_bench.py
+      - run: uv python install 3.12
+      - run: uv venv --python 3.12 && uv pip install -e ".[dev]"
+      - name: Ruff lint check
+        run: uv run ruff check src tests benchmarks
+      - name: Ruff format check
+        run: uv run ruff format --check src tests benchmarks
+      - name: Shift-left SAST (Bandit)
+        run: uv run bandit -r src/ -ll
+
+  test-and-benchmark:
+    name: Unit Tests & Telemetry Benchmark
+    needs: lint-and-sast
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - run: uv python install 3.12
+      - run: uv venv --python 3.12 && uv pip install -e ".[dev]"
+      - name: Pytest suite with coverage
+        run: uv run pytest -v --cov=omni_nano_x --cov-report=term-missing
+      - name: Run autoresearch, SAE & quantization benchmark
+        run: uv run python benchmarks/run_bench.py
+      - name: Smoke-test GPU/CPU runner CLI
+        run: uv run python benchmarks/run_gpu_eval.py --device cpu --steps 10
