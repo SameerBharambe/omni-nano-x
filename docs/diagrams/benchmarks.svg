@@ -1,50 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 430" width="1200" height="430" role="img">
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#A78BFA"/>
-    </marker>
     <style>
       .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-weight: 700; fill: #F8FAFC; }
       .sub { font-family: "JetBrains Mono", Consolas, monospace; font-weight: 600; fill: #A78BFA; letter-spacing: 1px; }
-      .card-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-weight: 700; font-size: 16px; fill: #F8FAFC; }
-      .card-body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-weight: 400; font-size: 13px; fill: #CBD5E1; }
+      .card-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-weight: 700; font-size: 15px; fill: #F8FAFC; }
       .mono-sm { font-family: "JetBrains Mono", Consolas, monospace; font-size: 12px; fill: #94A3B8; }
       .metric-val { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-weight: 700; font-size: 28px; }
       .metric-lbl { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; font-weight: 600; font-size: 13px; fill: #CBD5E1; }
     </style>
   </defs>
-  <rect width="1200" height="420" rx="16" fill="#0E091A"/>
+  <rect width="1200" height="430" rx="16" fill="#0E091A"/>
   <rect x="0" y="0" width="1200" height="5" fill="#A78BFA"/>
-
   <text x="48" y="46" class="sub" font-size="12">MEASURED BENCHMARKS  //  OMNINANO-X</text>
-  <text x="48" y="76" class="title" font-size="22">PyTorch MicroGPT Training, KV Compression, MoE Load Balance & SAE Patching</text>
-  <rect x="48.0" y="100" width="261.0" height="115" rx="12" fill="#1A112E" stroke="#A78BFA" stroke-width="1.8"/>
-  <text x="68.0" y="148" class="metric-val" fill="#A78BFA">0.1457</text>
-  <text x="68.0" y="176" class="metric-lbl">Muon val_bpb</text>
-  <text x="68.0" y="198" class="mono-sm">vs 2.4458 AdamW (45st)</text>
-  <rect x="329.0" y="100" width="261.0" height="115" rx="12" fill="#1A112E" stroke="#38BDF8" stroke-width="1.8"/>
-  <text x="349.0" y="148" class="metric-val" fill="#38BDF8">8.0x</text>
-  <text x="349.0" y="176" class="metric-lbl">MLA KV Shrink</text>
-  <text x="349.0" y="198" class="mono-sm">2*n_embd -> latent d_c</text>
-  <rect x="610.0" y="100" width="261.0" height="115" rx="12" fill="#1A112E" stroke="#34D399" stroke-width="1.8"/>
-  <text x="630.0" y="148" class="metric-val" fill="#34D399">-68.0%</text>
-  <text x="630.0" y="176" class="metric-lbl">MoE Load CV</text>
-  <text x="630.0" y="198" class="mono-sm">0.7536 -> 0.2414</text>
-  <rect x="891.0" y="100" width="261.0" height="115" rx="12" fill="#1A112E" stroke="#FBBF24" stroke-width="1.8"/>
-  <text x="911.0" y="148" class="metric-val" fill="#FBBF24">0.9953</text>
-  <text x="911.0" y="176" class="metric-lbl">Real INT4 Cos</text>
-  <text x="911.0" y="198" class="mono-sm">1.0511 Causal Patch</text>
-  <rect x="48" y="246" width="1104" height="166" rx="12" fill="#1A112E" stroke="#1E293B" stroke-width="1.5"/>
-  <text x="70" y="280" class="card-title" font-size="14">MicroGPT val_bpb (45 steps)</text>
-  <text x="70" y="302" class="mono-sm">Pure AdamW vs Hybrid Muon+AdamW (Lower is better)</text>
-  <rect x="390" y="264" width="560.0" height="14" rx="4" fill="#475569"/>
-  <text x="962.0" y="276" class="mono-sm">2.4458 (AdamW)</text>
-  <rect x="390" y="286" width="33.6" height="14" rx="4" fill="#A78BFA"/>
-  <text x="435.6" y="298" class="sub" font-size="12">0.1457 (Muon+AdamW)</text>
-  <text x="70" y="354" class="card-title" font-size="14">MoE Routing Load CV</text>
-  <text x="70" y="376" class="mono-sm">Biased Baseline vs Dynamic Bias Update (Lower is better)</text>
-  <rect x="390" y="338" width="560.0" height="14" rx="4" fill="#475569"/>
-  <text x="962.0" y="350" class="mono-sm">0.7536 (Before)</text>
-  <rect x="390" y="360" width="179.2" height="14" rx="4" fill="#A78BFA"/>
-  <text x="581.2" y="372" class="sub" font-size="12">0.2414 (-68.0%)</text>
+  <text x="48" y="76" class="title" font-size="22">Measured Impact: Pretraining Convergence, KV Shrink &amp; Outlier INT4</text>
+  <rect x="48" y="100" width="261" height="115" rx="12" fill="#1A112E" stroke="#A78BFA" stroke-width="1.8"/>
+  <text x="68" y="148" class="metric-val" fill="#A78BFA">0.1457</text>
+  <text x="68" y="176" class="metric-lbl">Muon val_bpb (45st)</text>
+  <text x="68" y="198" class="mono-sm">vs 2.4458 AdamW (-94%)</text>
+  <rect x="329" y="100" width="261" height="115" rx="12" fill="#1A112E" stroke="#38BDF8" stroke-width="1.8"/>
+  <text x="349" y="148" class="metric-val" fill="#38BDF8">8.0x</text>
+  <text x="349" y="176" class="metric-lbl">MLA KV Compression</text>
+  <text x="349" y="198" class="mono-sm">96 -&gt; 12 latent dims/tok</text>
+  <rect x="610" y="100" width="261" height="115" rx="12" fill="#1A112E" stroke="#34D399" stroke-width="1.8"/>
+  <text x="630" y="148" class="metric-val" fill="#34D399">-68.0%</text>
+  <text x="630" y="176" class="metric-lbl">Aux-Free MoE Skew</text>
+  <text x="630" y="198" class="mono-sm">Load CV: 0.7536 -&gt; 0.2414</text>
+  <rect x="891" y="100" width="261" height="115" rx="12" fill="#1A112E" stroke="#FBBF24" stroke-width="1.8"/>
+  <text x="911" y="148" class="metric-val" fill="#FBBF24">0.9954</text>
+  <text x="911" y="176" class="metric-lbl">Group-32 INT4 Cos</text>
+  <text x="911" y="198" class="mono-sm">vs 0.4256 Naive INT4 Outliers</text>
+  <rect x="48" y="242" width="1104" height="168" rx="12" fill="#1A112E" stroke="#1E293B" stroke-width="1.5"/>
+  <text x="70" y="280" class="card-title" font-size="14">45-Step MicroGPT val_bpb (Lower is better)</text>
+  <rect x="420" y="266" width="500.0" height="14" rx="4" fill="#475569"/>
+  <text x="930.0" y="278" class="mono-sm">Pure AdamW: 2.4458 val_bpb</text>
+  <rect x="420" y="290" width="29.8" height="14" rx="4" fill="#A78BFA"/>
+  <text x="459.8" y="302" class="sub" font-size="12">Muon+AdamW: 0.1457 (-94%)</text>
+  <text x="70" y="358" class="card-title" font-size="14">INT4 Cosine Under Outliers (Higher is better)</text>
+  <rect x="420" y="344" width="212.8" height="14" rx="4" fill="#475569"/>
+  <text x="642.8" y="356" class="mono-sm">Naive Per-Tensor: 0.4256</text>
+  <rect x="420" y="368" width="497.7" height="14" rx="4" fill="#A78BFA"/>
+  <text x="927.7" y="380" class="sub" font-size="12">Group-32 Quant: 0.9954 (+134%)</text>
 </svg>

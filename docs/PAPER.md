@@ -1,63 +1,73 @@
-# OmniNano-X: Newton-Schulz Muon Pretraining, Multi-Head Latent Attention, Auxiliary-Loss-Free MoE, and Residual SAE Interpretability
+# OmniNano-X: Newton-Schulz Muon Pretraining, Multi-Head Latent Attention, Aux-Free MoE, and Residual SAE Patching
 
 **Author:** Sameer Satish Bharambe  
 **License:** MIT  
-**Code & Artifacts:** [`src/omni_nano_x/`](../../src/omni_nano_x/) · [`benchmarks/`](../../benchmarks/)
+**Source & Benchmarks:** [`src/omni_nano_x/`](../src/omni_nano_x/) · [`benchmarks/`](../benchmarks/) · [`LaTeX Source (paper.tex)`](paper.tex)
 
 ---
 
 ## Abstract
 
-Training and deploying compact language models requires aligned design across optimization, attention KV-cache footprint, sparse routing, circuit interpretability, and weight compression. OmniNano-X implements these components in self-contained PyTorch, Triton, and NumPy modules without framework indirection: a decoder Transformer (`MicroGPT`) using RoPE, RMSNorm, QK-Norm, and SwiGLU trained with 5-step Newton-Schulz Muon on 2D hidden matrices; Multi-Head Latent Attention (`MLACausalAttention`) compressing cached KV activation width by `8.0x`; an auxiliary-loss-free sparse Mixture-of-Experts (`AuxFreeMoELayer`) balancing expert utilization dynamically; a time-boxed hypothesis search loop evaluating scalar validation bits-per-byte (`val_bpb`); a residual-stream `TopK` Sparse Autoencoder paired with causal logit-difference activation patching; and symmetric group-32 INT8/INT4 quantization profiling. On matched 45-step Transformer runs, hybrid `Muon + AdamW` reaches `val_bpb = 0.1457` compared to `2.4458` for pure `AdamW`, dynamic expert bias steering cuts MoE routing load Coefficient of Variation by `68.0%` (`0.7536` to `0.2414`), a Layer-1 `TopK` SAE (`L0 = 6`) drops reconstruction MSE from `6.8242` to `0.4691` with `CausalPatchRecovery = 1.0511`, and group-32 INT4 weight quantization retains `0.99528` cosine similarity.
+Training and deploying compact language models require aligned engineering across optimizer geometry, KV-cache memory footprint, sparse expert routing, mechanistic interpretability, and outlier-safe quantization. **OmniNano-X** implements all five layers inside transparent PyTorch, Triton, and NumPy modules without opaque framework wrappers: a decoder Transformer (`MicroGPT`) using RoPE, RMSNorm, QK-Norm, and SwiGLU trained with 5-step Newton-Schulz Muon on 2D matrices; Multi-Head Latent Attention (`MLACausalAttention`) cutting KV-cache width by `8.0x`; Auxiliary-Loss-Free sparse MoE (`AuxFreeMoELayer`); a time-boxed hypothesis loop evaluated by validation bits-per-byte (`val_bpb`); a Layer-1 `TopK` Sparse Autoencoder paired with causal logit-difference activation patching; and Group-32 INT8/INT4 profiling. Across matched 45-step `MicroGPT` runs, `Muon + AdamW` achieves `val_bpb = 0.1457` compared to `2.4458` for `AdamW`; an automated 30-step autoresearch sweep commits Muon (`1.5044` vs baseline `3.5913`) and reverts unstable un-normalized high-LR updates (`1.8194`); dynamic MoE bias cuts routing CV by `68.0%` (`0.7536 -> 0.2414`); Layer-1 SAE (`L0 = 6`) drops MSE from `6.8242` to `0.4691` (`CausalPatchRecovery = 1.0511`); and Group-32 INT4 retains `0.99538` cosine similarity under `18x` magnitude outliers where per-tensor INT4 collapses to `0.42555`.
 
 ---
 
-## 1. Introduction
+## 1. Plain-English Overview
 
-Production LLM research loops fail when optimization experiments, inference KV budgets, mechanistic probes, and edge quantization sit in disconnected stacks. OmniNano-X keeps every step directly inspectable against byte-level `val_bpb` and real checkpoint activations.
+Most language model stacks split training scripts, attention kernels, interpretability probes, and quantization scripts across incompatible codebases. OmniNano-X makes every stage self-contained and measurable under one byte-normalized unit (`val_bpb`).
 
 ---
 
-## 2. System Design and Mathematical Formulations
+## 2. Architecture & Mathematical Formulations
 
-### 2.1 Hybrid `Muon + AdamW` and `val_bpb` Telemetry
-For any 2D attention or SwiGLU projection matrix $W$, momentum $B_t = 0.85 B_{t-1} + \nabla_W \mathcal{L}$ is orthogonalized via five iterations of the quintic polynomial $X_{k+1} = 3.4445 X_k - 4.7750 (X_k X_k^\top) X_k + 2.0315 (X_k X_k^\top)^2 X_k$ (`_newton_schulz_5`) with aspect-ratio scaling $\sqrt{\max(1, d_{\text{out}}/d_{\text{in}})}$, while 1D gains and tied embeddings update under `AdamW`. Keeping `val_bpb` normalized by byte count lets time-boxed hypotheses (`autoresearch.py`, `program.md`) commit or revert modifications cleanly across tokenizer variants.
+### 2.1 Hybrid `Muon + AdamW` & `val_bpb` Autoresearch
+*In plain terms: orthogonalize gradient updates on 2D hidden weight matrices so learning spreads evenly across directions instead of collapsing.*
+
+For 2D attention and MLP weights $W$, momentum $B_t = 0.85 B_{t-1} + \nabla_W \mathcal{L}$ runs five quintic Newton-Schulz steps (`_newton_schulz_5`) with aspect scaling $\sqrt{\max(1, d_{\text{out}}/d_{\text{in}})}$, while 1D gains and embeddings use `AdamW`:
+
+$$X_{k+1} = 3.4445 X_k - 4.7750 (X_k X_k^\top) X_k + 2.0315 (X_k X_k^\top)^2 X_k.$$
 
 ### 2.2 Multi-Head Latent Attention (`MLACausalAttention`)
-Instead of storing full $K, V \in \mathbb{R}^{B \times T \times d_{\text{model}}}$ per layer (`2 * n_embd` channels), `MLACausalAttention` projects hidden states into a shared low-rank latent cache $c_{kv} = x W_{dkv} \in \mathbb{R}^{B \times T \times d_c}$ (`kv_latent_dim = 12` for `n_embd = 48`) and up-projects via $W_{ukv}$, yielding exact `8.0x` KV-cache width compression.
+*In plain terms: store compressed low-rank summaries instead of full per-head Key/Value matrices, cutting inference KV memory by 8x.*
+
+`MLACausalAttention` projects hidden states into latent $c_{kv} = x W_{dkv} \in \mathbb{R}^{B \times T \times d_c}$ (`kv_latent_dim = 12` vs `2 * n_embd = 96`), reducing KV width `8.0x` and reconstructing $K, V$ on demand via $W_{ukv}$.
 
 ### 2.3 Auxiliary-Loss-Free Sparse MoE (`AuxFreeMoELayer`)
-To balance Top-K routing without polluting language modeling gradients with auxiliary entropy terms, expert bias shifts outside the backward graph:
+*In plain terms: nudge under-used experts gently outside the gradient graph so token prediction gradients stay clean.*
 
-$$b_e \leftarrow b_e + \eta \cdot \text{sign}(\bar{c} - c_e),$$
+Instead of adding an auxiliary entropy penalty to cross-entropy loss, expert biases step outside autograd:
 
-where $c_e$ counts tokens dispatched to expert $e$ and $\bar{c}$ is batch mean load. Selection uses $s_{i,e} + b_e$, while gate weights use unperturbed affinities $\sigma(r_{i,e})$.
+$$b_e \leftarrow b_e + \eta \cdot \operatorname{sign}(\bar{c} - c_e),$$
 
-### 2.4 Residual `TopK` SAE and Causal Activation Patching
-`TopKSparseAutoencoder` keeps only the $k$ highest positive pre-activations per token (`L0 = 6`) and renormalizes decoder columns to unit $\ell_2$ norm after every gradient step. `causal_activation_patch` swaps masked clean activations $a_{\text{clean}}$ into corrupted states $a_{\text{corr}}$ and verifies whether target-vs-alternative logit differences recover:
+where $c_e$ counts tokens routed to expert $e$ and $\bar{c}$ is batch mean load. Selection adds $b_e$, while gate weights keep unperturbed router scores.
+
+### 2.4 Residual `TopK` SAE & Causal Activation Patching
+*In plain terms: decompose noisy neural vectors into sparse interpretable concepts and test whether swapping clean concepts flips the model's final prediction.*
+
+`TopKSparseAutoencoder` retains the $k=6$ top positive pre-activations per token with unit-$\ell_2$ decoder columns. Swapping clean slices $a_{\text{clean}}$ into corrupted states $a_{\text{corr}}$ checks logit-difference recovery:
 
 $$\text{Recovery} = \frac{\Delta \ell(a_{\text{patched}}) - \Delta \ell(a_{\text{corr}})}{\Delta \ell(a_{\text{clean}}) - \Delta \ell(a_{\text{corr}})}.$$
 
-### 2.5 Group-Wise Quantization and Triton Parity
-`edge_quant.py` quantizes weights symmetrically in groups of 32 (`INT8` at `4x`, `INT4` at `8x`). `triton_kernels.py` defines `@triton.jit` `fused_rmsnorm_swiglu_kernel` alongside an exact NumPy reference (`rmsnorm_swiglu_reference`), with cloud GPU harnesses in `benchmarks/run_gpu_eval.py` and `benchmarks/submit_carc.sh`.
+### 2.5 Outlier-Safe Group-32 Quantization & Triton Kernel
+Quantizing across an entire matrix fails when isolated channels spike in amplitude (`18x` outliers collapse naive INT4 to `0.42555` cosine). Symmetric **Group-32 quantization** (`edge_quant.py`) bounds distortion locally (`cos = 0.99538` INT4, `0.99999` INT8), alongside a `@triton.jit` `fused_rmsnorm_swiglu_kernel` validated against a NumPy reference.
 
 ---
 
-## 3. Experimental Results (`benchmarks/run_neural_bench.py`)
+## 3. Experimental Results & Ablations (`run_bench.py` & `run_neural_bench.py`)
 
-| Experiment | Metric Before / Baseline | Measured Result | Configuration |
+| Experiment | Baseline | OmniNano-X Result | Notes |
 | :--- | :---: | :---: | :--- |
 | Pretraining (`MicroGPT`, 45 steps) | `AdamW val_bpb = 2.4458` | **`Muon+AdamW = 0.1457`** | `n_embd=48, n_layer=2, n_head=4` |
-| Attention KV Footprint (`MLACausalAttention`) | `2 * 48 = 96` dims/tok | **`12` dims/tok (`8.0x`)** | `kv_latent_dim=12`, QK-Norm + RoPE |
-| MoE Routing Skew (`AuxFreeMoELayer`) | Load `CV = 0.7536` | **`CV = 0.2414` (`-68.0%`)** | 15 bias steps, `n_experts=4, top_k=2` |
-| Transformer L1 `TopK SAE` (`L0=6`) | Initial MSE `6.8242` | **Recon MSE `0.4691`** | Trained on `MicroGPT` activations |
-| Causal Patching (`lm_head` logits) | Corrupted vs Clean | **Recovery `1.0511`** | First `d_model/2` slice patched |
-| Transformer MLP Gate Quantization | FP32 Baseline | **INT8 `0.99999`, INT4 `0.99528`** | Cosine retention, group size 32 |
+| Live Autoresearch (30 steps) | `AdamW = 3.5913` | **`Muon commit = 1.5044` / `NoQKNorm revert = 1.8194`** | Real `MicroGPT` runner |
+| KV Cache Footprint (`MLA`) | `96` dims/tok | **`12` dims/tok (`8.0x`)** | `kv_latent_dim=12`, RoPE + QK-Norm |
+| MoE Load Skew (`AuxFreeMoE`) | `CV = 0.7536` | **`CV = 0.2414` (`-68.0%`)** | 15 steps, `n_experts=4, top_k=2` |
+| Transformer Layer-1 `TopK SAE` | `6.8242` MSE | **`0.4691` MSE, `1.0511` recovery** | `L0 = 6`, real residual stream |
+| INT4 Under Magnitude Outliers | `0.42555` (Per-Tensor) | **`0.99538` (Group-32)** | `0.125 MB` vs `1.00 MB` FP32 |
+| MLP Gate Quantization | FP32 | **INT8 `0.99999`, INT4 `0.99528`** | Real trained `MicroGPT` `w_gate` |
 
-*(A non-contiguous slice `targets.view(-1)` `RuntimeError` caught during initial testing on `data[:36, 1:]` was resolved via `.reshape(-1)`.)*
+*(During testing, passing non-contiguous `data[:36, 1:]` triggered a `.view(-1)` `RuntimeError`; replacing it with `.reshape(-1)` fixed arbitrary batch slicing cleanly.)*
 
 ---
 
 ## 4. Limitations and Cloud GPU Scaling Path
-- **Scale and Hardware:** Local runs execute CPU PyTorch (`MicroGPT` byte sequences); multi-million-token throughput, actual Triton wall-clock speedup over PyTorch eager, and `lm-evaluation-harness` perplexity require CUDA hardware via `benchmarks/run_gpu_eval.py` (Modal T4) or `benchmarks/submit_carc.sh` (USC CARC Slurm).
-- **Zero-Loss Autoresearch Harness:** `run_autoresearch_loop` verifies the commit/revert policy loop locally cleanly; full multi-hour FineWeb training runs require cloud GPU execution.
+- **CPU vs CUDA Hardware:** Local runs execute CPU PyTorch (`MicroGPT` byte sequences); Triton vs PyTorch wall-clock speedups and multi-million-token throughput require CUDA GPUs via `benchmarks/run_gpu_eval.py` (Colab/Kaggle T4 or Modal).

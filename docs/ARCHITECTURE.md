@@ -1,38 +1,42 @@
-# OmniNano-X — Architecture & Research Writeup
+# OmniNano-X — Architecture & Research Decisions (HLD / LLD / ADRs)
 
-> Architecture Decision Records (ADRs) covering Newton-Schulz Muon pretraining, Multi-Head Latent Attention (MLA), Auxiliary-Loss-Free MoE routing, Karpathy-style `autoresearch` search loops, Sparse Autoencoder interpretability, and INT4/INT8 quantization.
-
----
-
-## System Overview
-
-Modern LLM research stacks bridge pretraining stability, inference KV-memory efficiency, mechanistic interpretability, and on-device quantization precision. OmniNano-X implements these components cleanly in self-contained NumPy, PyTorch, and Triton modules without opaque training-framework wrappers.
+> Structured High-Level Design, Low-Level Component Contracts, and Architecture Decision Records covering Newton-Schulz Muon, Multi-Head Latent Attention, Aux-Free MoE, Autoresearch gating, TopK SAE patching, and Group-32 INT4 quantization.
 
 ---
 
-## Architecture Decision Records (ADRs)
+## 1. High-Level Design (HLD)
 
-### ADR-001: Hybrid `Muon + AdamW` Optimization & `val_bpb` Normalized Evaluation (`gpt_model.py`, `pretrain.py`)
-- **Decision:** Train 2D Transformer attention/MLP projections with 5-step **Newton-Schulz spectral orthogonalization (`Muon`)** and rectangular $\sqrt{\max(1, d_{out}/d_{in})}$ scaling, while retaining `AdamW` for 1D RMSNorm weights and tied embeddings. Track progress using tokenizer-invariant **validation bits-per-byte (`val_bpb`)** and estimated **H100 MFU**.
-- **Why this over Pure AdamW on 2D Hidden Matrices:** Spectral orthogonalization prevents singular-value collapse across transformer linear layers, dramatically accelerating early-step loss convergence.
-- **Observed PyTorch Verification (`MicroGPT`, 45 steps):** `Muon + AdamW` achieves **`val_bpb = 0.1457`** vs pure **`AdamW = 2.4458`** (`RoPE + QK-Norm + RMSNorm + SwiGLU`).
+OmniNano-X unifies model optimization, inference memory shrinking, automated experimentation, interpretability, and edge compression:
+- `program.md` Proposals $\to$ `run_autoresearch_loop` $\to$ `MicroGPT` (`Muon` + `MLA` + `AuxFreeMoE`) $\to$ accept/revert via `val_bpb` $\to$ `TopKSparseAutoencoder` + `profile_edge_quantization` / Triton CUDA.
 
-### ADR-002: Multi-Head Latent Attention (`MLACausalAttention`) for KV-Cache Compression (`gpt_model.py`)
-- **Decision:** Project keys and values jointly through a compact low-rank latent space $c_{kv} = x W_{dkv} \in \mathbb{R}^{d_c}$ (`kv_latent_dim=12` for `n_embd=48`), reconstructing $K, V$ via $W_{ukv}$ rather than caching full uncompressed per-head KV tensors.
-- **Observed Compression Ratio:** **`8.0x`** reduction in cached activation width (`2 * n_embd -> kv_latent_dim`) while preserving causal RoPE + QK-Norm attention semantics.
+---
 
-### ADR-003: Auxiliary-Loss-Free Dynamic Bias Load Balancing (`AuxFreeMoELayer`) (`gpt_model.py`)
-- **Decision:** Balance Top-K sparse MoE expert utilization by adjusting per-expert routing bias terms (`expert_bias += lr * sign(mean_load - count)`) outside the gradient graph rather than adding an auxiliary load-balancing entropy penalty to the language modeling objective.
-- **Why this over Auxiliary Loss Penalties:** Auxiliary routing losses inject conflicting gradients against cross-entropy loss; dynamic bias steering balances hardware utilization cleanly without corrupting token prediction gradients.
-- **Observed Verification:** Router load Coefficient of Variation drops **`0.7536 -> 0.2414`** (**`-68.0%`** load skew reduction).
+## 2. Low-Level Design (LLD)
 
-### ADR-004: Time-Boxed Hypothesis Autoresearch Loop (`autoresearch.py`, `program.md`)
-- **Decision:** Evaluate architectural/optimizer proposals under fixed budgets, permanently retaining (`commit`) edits only when held-out `val_bpb` improves (`1.460 -> 1.412 -> 1.384`) and automatically discarding regressions (`1.495 -> revert`).
+- **Parameter Partitioning (`gpt_model.py`):** 2D attention/MLP matrices route through 5-step Newton-Schulz orthogonalization (`_newton_schulz_5`), while 1D `RMSNorm` gains and tied embeddings update with `AdamW`.
+- **Quantization Grouping (`edge_quant.py`):** Reshapes arbitrary flat tensors (with zero-padding remainder handling) into 32-element blocks so outlier channels distort at most 32 neighbors instead of an entire layer.
+- **CUDA/Triton Parity (`triton_kernels.py`):** Co-locates `@triton.jit` `fused_rmsnorm_swiglu_kernel` with exact NumPy reference (`rmsnorm_swiglu_reference`) so CPU CI validates numerical parity seamlessly.
 
-### ADR-005: Transformer Residual `TopK` SAE & Causal Logit-Diff Patching (`sae_interp.py`)
-- **Decision:** Enforce hard $L_0$ TopK sparsity with unit-norm decoder columns to suppress polysemantic superposition and prove circuit causality by patching clean residual slices into corrupted activations and measuring logit-difference recovery.
-- **Observed Transformer Result (`MicroGPT` Layer-1 Residual Stream):** Reconstruction MSE drops **`6.8242 -> 0.4691`** at $L_0 = 6$, and causal patching achieves **`1.0511`** logit-difference recovery.
+---
 
-### ADR-006: Group-Wise Symmetric INT8/INT4 Edge Quantization & Triton Kernel Parity (`edge_quant.py`, `triton_kernels.py`)
-- **Decision:** Quantize transformer MLP weights in 32-element groups to isolate outlier scale distortion, and validate a fused Triton `RMSNorm + SwiGLU` kernel against an exact NumPy numerical reference (`benchmarks/run_gpu_eval.py`, Modal T4 & USC CARC Slurm ready).
-- **Observed Transformer Gate Matrix Retention:** **INT8 `cos = 0.99999`** (`4x` memory reduction), **INT4 `cos = 0.99528`** (`8x` memory reduction).
+## 3. Architecture Decision Records (ADRs)
+
+### ADR-001: Hybrid `Muon + AdamW` & `val_bpb` Evaluation (`gpt_model.py`, `pretrain.py`)
+- **Decision:** Orthogonalize momentum updates on 2D linear projections (`_newton_schulz_5`) while using `AdamW` on 1D weights and embeddings, measured via byte-normalized `val_bpb`.
+- **Measured Result (`run_neural_bench.py`, 45 steps):** `Muon + AdamW` reaches **`val_bpb = 0.1457`** vs pure **`AdamW = 2.4458`**.
+
+### ADR-002: Multi-Head Latent Attention (`MLACausalAttention`)
+- **Decision:** Project keys/values into low-rank latent `c_kv` (`kv_latent_dim=12` for `n_embd=48`), reducing cached KV width by **`8.0x`** (`96 -> 12` channels/token).
+
+### ADR-003: Auxiliary-Loss-Free Sparse MoE (`AuxFreeMoELayer`)
+- **Decision:** Adjust per-expert bias outside autograd (`expert_bias += lr * sign(mean_load - count)`), dropping load CV **`0.7536 -> 0.2414`** (**`-68.0%`**) without contaminating token cross-entropy gradients.
+
+### ADR-004: Live Autoresearch Commit/Revert Loop (`autoresearch.py`, `benchmarks/run_bench.py`)
+- **Decision:** Gate proposals on actual `MicroGPT` validation `val_bpb`: accepts **`swap_adamw_to_muon` (`1.5044` vs `3.5913` baseline)** and automatically reverts **`unstable_lr_no_qk_norm` (`1.8194`)**.
+
+### ADR-005: Layer-1 `TopK SAE` & Causal Activation Patching (`sae_interp.py`)
+- **Decision:** Enforce $L_0=6$ hard sparsity and unit-norm decoder renormalization; drops Layer-1 residual MSE **`6.8242 -> 0.4691`** with **`1.0511`** causal logit-difference recovery.
+
+### ADR-006: Group-32 INT4 Edge Quantization Under Outliers (`edge_quant.py`)
+- **Decision:** Partition weights into 32-element symmetric blocks rather than single per-tensor scaling.
+- **Measured Result (`run_bench.py`):** Under `18x` structured outlier channels, Group-32 INT4 holds **`cos = 0.99538`** vs Naive Per-Tensor INT4 collapsing to **`0.42555`**.
