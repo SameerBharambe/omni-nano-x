@@ -18,8 +18,8 @@ jobs:
     name: Lint, Format & SAST
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v4
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
       - run: uv python install 3.12
       - run: uv venv --python 3.12 && uv pip install -e ".[dev]"
       - name: Ruff lint check
@@ -34,13 +34,17 @@ jobs:
     needs: lint-and-sast
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v4
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v7
       - run: uv python install 3.12
       - run: uv venv --python 3.12 && uv pip install -e ".[dev]"
+      - name: Install CPU PyTorch for MicroGPT, MLA & MoE verification
+        run: uv pip install --index-url https://download.pytorch.org/whl/cpu torch
       - name: Pytest suite with coverage
         run: uv run pytest -v --cov=omni_nano_x --cov-report=term-missing
       - name: Run autoresearch, SAE & quantization benchmark
         run: uv run python benchmarks/run_bench.py
+      - name: Run real PyTorch MicroGPT, MLA & Aux-Free MoE benchmark
+        run: uv run python benchmarks/run_neural_bench.py
       - name: Smoke-test GPU/CPU runner CLI
         run: uv run python benchmarks/run_gpu_eval.py --device cpu --steps 10
