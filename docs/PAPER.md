@@ -67,6 +67,7 @@ Quantizing across an entire matrix fails when isolated channels spike in amplitu
 | MLP Gate Quantization | FP32 | **INT8 `0.99999`, INT4 `0.99528`** | Real trained `MicroGPT` `w_gate` |
 | Apple Silicon Swift + MLX M1 GPU (`macos-15`) | `0.00000` (Naive `INT4` downstream) | **Swift `0.99807` (`0.293 ms`), MLX `3.024 ms`** | `Device(gpu, 0)` Metal CI (`FP16 4.879 ms`) |
 | Live CUDA Triton Kernel (`Tesla T4`) | `1.1368 ms` (PyTorch Eager) | **`0.0802 ms` (`14.175x` speedup)** | Colab Tesla T4 (`muon_mse=0.0064`, `val_bpb=1.183`, `int4=0.9955`) |
+| Public `WikiText-2` (`CUDA T4`, `80` steps) | Student CE `6.3964` / `AdamW` `4.2311` | **KL `6.3531`, INT4 `0.99555`** (`Muon` `4.3218`) | Real `wikitext-2-raw-v1` byte tokens |
 
 *(During testing, passing non-contiguous `data[:36, 1:]` triggered a `.view(-1)` `RuntimeError`; replacing it with `.reshape(-1)` fixed arbitrary batch slicing cleanly.)*
 

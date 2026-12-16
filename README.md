@@ -41,6 +41,7 @@ Building efficient language models involves four headaches that usually live in 
 | **Logit KL Distillation ($\tau=1.5$)** | Student CE-Only (`1.7603`) | Teacher-to-Student Forward/Reverse KL | **`1.6371` (`-0.1232` `val_bpb`)** | Teacher `0.1343`, 45-step student |
 | **Width Scaling Law (`30` steps)** | Width `d=24`, `17K` params (`2.5072`) | Width `d=48` (`61K`) $\to$ `d=72` (`133K`) | **`2.5072` $\to$ `2.4901` $\to$ `2.4031`** | Monotonic `val_bpb` scaling |
 | **CUDA Fused Kernel (`Tesla T4`)** | PyTorch Eager (`1.1368 ms`) | Live `@triton.jit` RMSNorm+SwiGLU | **`0.0802 ms` (`14.175x` faster)** | Live Colab Tesla T4 (`val_bpb=1.183`, `int4=0.9955`) |
+| **Public `WikiText-2` (`CUDA T4`)** | Student CE (`6.3964`), `AdamW` (`4.2311`) | KL Distill + `Muon` + Group-32 | **KL `6.3531`, INT4 `0.99555`, `Muon` `4.3218`** | `Salesforce/wikitext` (`80`st, honest report) |
 | **Apple Silicon (`Swift` + `MLX` GPU)** | Naive `INT4` (`0.0000` downstream cos) | `OmniQuantSwift` + `mlx` M1 Metal | **`0.99807` cos (`0.293 ms`), MLX `3.024 ms`** | Live `macos-15` M1 GPU CI |
 
 ---
@@ -96,8 +97,10 @@ Transformer (45 steps)  : Muon+AdamW=0.1457 vs AdamW=2.4458 | MLA 8.0x KV | MoE 
 Logit KL Distill (t=1.5): Teacher=0.1343 | Student_CE=1.7603 -> ForwardKL=1.6371 | ReverseKL=1.7454
 Width Scaling Law (30st): d=24(17K):2.5072 -> d=48(61K):2.4901 -> d=72(133K):2.4031
 Live Colab Tesla T4     : eager=1.1368ms -> triton=0.0802ms (14.175x) | val_bpb=1.183 | int4=0.9955
+Public WikiText-2 (T4)  : StudentKL=6.3531 (vs 6.3964 CE) | INT4=0.99555 | AdamW=4.2311 vs Muon=4.3218
 Apple Silicon M1 (CI)   : Swift Group-32 cos=0.99807 (0.293 ms) | MLX Metal GPU=3.024 ms
 ```
+*(Honest WikiText-2 note: while `Muon` beats `AdamW` on structured code (`0.1457` vs `2.4458`), fixed-LR `0.02` `Muon` over a brief `80`-step schedule on noisy English byte tokens lags slightly (`4.3218` vs `4.2311`), whereas KL distillation (`6.3531`) and Group-32 INT4 (`0.99555`) generalize cleanly.)*
 
 </details>
 
@@ -118,6 +121,7 @@ uv run python benchmarks/run_neural_bench.py
 ```bash
 git clone https://github.com/SameerBharambe/omni-nano-x.git && cd omni-nano-x
 pip install -e ".[dev,gpu]" && python benchmarks/run_gpu_eval.py --device cuda --steps 80 --json-out gpu_results.json
+python benchmarks/run_public_eval.py --device cuda --steps 80 --json-out public_results.json
 ```
 
 ---
