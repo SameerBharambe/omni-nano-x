@@ -39,7 +39,7 @@ OmniNano-X unifies model optimization, inference memory shrinking, automated exp
 
 ### ADR-006: Group-32 INT4 Edge Quantization, Swift Package & MLX Metal (`edge_quant.py`, `apple_silicon/`)
 - **Decision:** Partition weights into 32-element symmetric blocks rather than single per-tensor scaling, and ship both a native Swift package (`OmniQuantSwift` + `swift-quant-bench`) and Apple Silicon `MLX` Metal GPU runner (`apple_silicon/bench_mlx_metal.py`) validated on `macos-15`.
-- **Measured Result (`run_bench.py`):** Under `18x` structured outlier channels, Group-32 INT4 holds **`cos = 0.99538`** vs Naive Per-Tensor INT4 collapsing to **`0.42555`**.
+- **Measured Result (`run_bench.py` & `macos-15` M1 CI):** Under magnitude outliers, Python Group-32 INT4 holds **`cos = 0.99538`** (vs `0.42555` Naive INT4). On live **Apple Silicon M1 (`macos-15`, `Device(gpu, 0)`, `metal_available=true`)**, Swift Group-32 INT4 holds **`cos = 0.99807`** vs `0.00000` Naive INT4 downstream (`0.293 ms`), while MLX M1 Metal GPU runs Group-32 INT4 matmul in **`3.024 ms`** (vs `4.879 ms` FP16 `RMSNorm+SwiGLU`).
 
 ### ADR-007: Temperature-Scaled Forward & Reverse KL Distillation (`distill.py`)
 - **Decision:** Train a compressed 1-layer student (`n_embd=24`) from a 2-layer `MicroGPT` teacher (`n_embd=48`, `val_bpb = 0.1343`) via temperature-scaled Forward KL and Reverse KL ($\tau = 1.5$).

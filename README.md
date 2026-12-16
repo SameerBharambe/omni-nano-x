@@ -34,7 +34,7 @@ Building efficient language models involves four headaches that usually live in 
 | **Circuit Interpretability** | Initial SAE MSE `6.8242` | `TopK SAE (L0=6)` + Patching | **MSE `0.4691`, Patch Recov `1.0511`** | Layer-1 residual stream |
 | **Outlier `INT4` Edge Retention** | Naive Per-Tensor `INT4` (`0.4256`) | Group-32 Symmetric `INT4` | **`0.99538` cos (`8x` shrink)** | Structured `18x` outlier row |
 | **Logit KL Distillation ($\tau=1.5$)** | Student CE-Only (`1.7603`) | Teacher-to-Student Forward/Reverse KL | **`1.6371` (`-0.1232` `val_bpb`)** | Teacher `0.1343`, 45-step student |
-| **Apple Silicon (`Swift` + `MLX`)** | Python CPU only | `OmniQuantSwift` + `mlx` Metal GPU | **`swift test` + M1 Metal GPU CI** | Native `macos-15` GitHub Actions |
+| **Apple Silicon (`Swift` + `MLX` GPU)** | Naive `INT4` (`0.0000` downstream cos) | `OmniQuantSwift` + `mlx` M1 Metal | **`0.99807` cos (`0.293 ms`), MLX `3.024 ms`** | Live `macos-15` M1 GPU CI |
 
 ---
 

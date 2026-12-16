@@ -65,6 +65,7 @@ Quantizing across an entire matrix fails when isolated channels spike in amplitu
 | Outlier `INT4` Retention | `0.42555` (Per-Tensor) | **`0.99538` (Group-32)** | `0.125 MB` vs `1.00 MB` FP32 |
 | Logit KL Distillation ($\tau=1.5$) | `1.7603` (Student CE) | **`1.6371` (Forward KL)** / `1.7454` (Reverse KL) | Teacher `0.1343`, 45-step student |
 | MLP Gate Quantization | FP32 | **INT8 `0.99999`, INT4 `0.99528`** | Real trained `MicroGPT` `w_gate` |
+| Apple Silicon Swift + MLX M1 GPU (`macos-15`) | `0.00000` (Naive `INT4` downstream) | **Swift `0.99807` (`0.293 ms`), MLX `3.024 ms`** | `Device(gpu, 0)` Metal CI (`FP16 4.879 ms`) |
 
 *(During testing, passing non-contiguous `data[:36, 1:]` triggered a `.view(-1)` `RuntimeError`; replacing it with `.reshape(-1)` fixed arbitrary batch slicing cleanly.)*
 
