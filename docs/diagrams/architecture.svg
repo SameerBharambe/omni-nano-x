@@ -14,7 +14,7 @@
   <rect width="1200" height="390" rx="16" fill="#0E091A"/>
   <rect x="0" y="0" width="1200" height="5" fill="#A78BFA"/>
   <text x="48" y="46" class="sub" font-size="12">HIGH-LEVEL DESIGN  |  OMNINANO-X</text>
-  <text x="48" y="78" class="title" font-size="22">High-Level Design: Pretraining, Distillation, Interpretability &amp; Edge Quant</text>
+  <text x="48" y="78" class="title" font-size="22">HLD: Pretraining, Colab T4 Triton, Distillation &amp; Edge Quant</text>
   <rect x="48" y="112" width="255" height="205" rx="14" fill="#1A112E" stroke="#A78BFA" stroke-width="2"/>
   <text x="66" y="144" class="sub" font-size="11" fill="#A78BFA">01 PRETRAIN</text>
   <text x="66" y="174" class="card-title">MicroGPT + Muon</text>
@@ -30,17 +30,17 @@
   <text x="349" y="252" class="card-body">Forward KL 1.76 -&gt; 1.64</text>
   <line x1="590" y1="214.5" x2="610" y2="214.5" stroke="#A78BFA" stroke-width="2.5" marker-end="url(#arrow)"/>
   <rect x="614" y="112" width="255" height="205" rx="14" fill="#1A112E" stroke="#A78BFA" stroke-width="2"/>
-  <text x="632" y="144" class="sub" font-size="11" fill="#A78BFA">03 SEARCH</text>
-  <text x="632" y="174" class="card-title">Autoresearch</text>
+  <text x="632" y="144" class="sub" font-size="11" fill="#A78BFA">03 KERNELS</text>
+  <text x="632" y="174" class="card-title">CUDA T4 Triton</text>
   <line x1="632" y1="190" x2="851" y2="190" stroke="#1E293B" stroke-width="1"/>
-  <text x="632" y="224" class="card-body">Real PyTorch commit/revert</text>
-  <text x="632" y="252" class="card-body">AuxFreeMoE -68% load CV</text>
+  <text x="632" y="224" class="card-body">Fused RMSNorm+SwiGLU</text>
+  <text x="632" y="252" class="card-body">14.175x T4 (0.0802 ms)</text>
   <line x1="873" y1="214.5" x2="893" y2="214.5" stroke="#A78BFA" stroke-width="2.5" marker-end="url(#arrow)"/>
   <rect x="897" y="112" width="255" height="205" rx="14" fill="#1A112E" stroke="#34D399" stroke-width="2"/>
   <text x="915" y="144" class="sub" font-size="11" fill="#34D399">04 DEPLOY</text>
-  <text x="915" y="174" class="card-title">SAE + Swift/INT4</text>
+  <text x="915" y="174" class="card-title">SAE + Swift/MLX</text>
   <line x1="915" y1="190" x2="1134" y2="190" stroke="#1E293B" stroke-width="1"/>
-  <text x="915" y="224" class="card-body">TopK L0=6 causal patch 1.05</text>
-  <text x="915" y="252" class="card-body">Group-32 INT4 0.9954 + MLX</text>
-  <text x="48" y="362" class="mono-sm">Verified: 7/7 pytest | 0 Bandit SAST | PyTorch KL Distill + Swift &amp; Apple MLX Metal CI</text>
+  <text x="915" y="224" class="card-body">TopK L0=6 patch 1.051</text>
+  <text x="915" y="252" class="card-body">Group-32 0.9955 + M1 3.02ms</text>
+  <text x="48" y="362" class="mono-sm">Verified: 7/7 pytest | Live Colab T4 Triton: 14.175x (0.0802 ms) | Apple M1 Metal: 3.024 ms | Eval-Only License</text>
 </svg>

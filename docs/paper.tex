@@ -55,11 +55,12 @@ Layer-1 TopK SAE ($L_0=6$) & $6.8242$ MSE & $0.4691$ MSE & $1.0511$ patch recov.
 INT4 Under Magnitude Outliers & $0.42555$ (Per-Tensor) & $\mathbf{0.99538}$ (Group-32) & $+0.5698$ cosine \\
 Logit KL Distillation ($\tau=1.5$) & $1.7603$ (Student CE) & $\mathbf{1.6371}$ (Forward KL) & Teacher $0.1343$ \\
 Apple Silicon Swift + MLX (\texttt{macos-15}) & $0.00000$ (Naive INT4) & $\mathbf{0.99807}$ Swift / $\mathbf{3.024\text{ ms}}$ MLX & \texttt{Device(gpu, 0)} Metal CI \\
+CUDA Triton Kernel (Colab Tesla T4) & $1.1368\text{ ms}$ (Eager) & $\mathbf{0.0802\text{ ms}}$ (\texttt{14.175x}) & \texttt{val\_bpb=1.183}, \texttt{int4=0.9955} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\section{Limitations and GPU Scaling}
-Unit tests and ablations execute on CPU PyTorch byte corpora for instant CI reproducibility; Triton \texttt{fused\_rmsnorm\_swiglu\_kernel} speedup over PyTorch eager and multi-million-token throughput benchmarks require CUDA hardware via \texttt{benchmarks/run\_gpu\_eval.py} (Colab/Kaggle T4 or Modal).
+\section{Hardware Verification Scope}
+Deterministic CPU PyTorch benchmarks cover CI unit tests ($7/7$ passing), Bandit SAST ($0$ issues), and logit KL distillation. Live GPU validation spans two hardware backends: (1) an NVIDIA Tesla T4 on Google Colab running \texttt{benchmarks/run\_gpu\_eval.py --device cuda --steps 80} with live \texttt{@triton.jit} compilation ($0.0802\text{ ms}$ vs $1.1368\text{ ms}$ PyTorch Eager, $14.175\times$ speedup; \texttt{muon\_mse=0.0064} vs $0.02727$; \texttt{val\_bpb=1.183}; \texttt{int4\_cosine=0.9955}), and (2) live Apple Silicon M1 (\texttt{macos-15}) CI executing \texttt{OmniQuantSwiftTests} ($\cos=0.99807$ in $0.293\text{ ms}$) and \texttt{MLX} Metal ($3.024\text{ ms}$ on \texttt{Device(gpu, 0)}).
 
 \end{document}

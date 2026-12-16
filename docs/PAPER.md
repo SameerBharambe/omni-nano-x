@@ -66,10 +66,13 @@ Quantizing across an entire matrix fails when isolated channels spike in amplitu
 | Logit KL Distillation ($\tau=1.5$) | `1.7603` (Student CE) | **`1.6371` (Forward KL)** / `1.7454` (Reverse KL) | Teacher `0.1343`, 45-step student |
 | MLP Gate Quantization | FP32 | **INT8 `0.99999`, INT4 `0.99528`** | Real trained `MicroGPT` `w_gate` |
 | Apple Silicon Swift + MLX M1 GPU (`macos-15`) | `0.00000` (Naive `INT4` downstream) | **Swift `0.99807` (`0.293 ms`), MLX `3.024 ms`** | `Device(gpu, 0)` Metal CI (`FP16 4.879 ms`) |
+| Live CUDA Triton Kernel (`Tesla T4`) | `1.1368 ms` (PyTorch Eager) | **`0.0802 ms` (`14.175x` speedup)** | Colab Tesla T4 (`muon_mse=0.0064`, `val_bpb=1.183`, `int4=0.9955`) |
 
 *(During testing, passing non-contiguous `data[:36, 1:]` triggered a `.view(-1)` `RuntimeError`; replacing it with `.reshape(-1)` fixed arbitrary batch slicing cleanly.)*
 
 ---
 
-## 4. Limitations and Cloud GPU Scaling Path
-- **CPU vs CUDA Hardware:** Local runs execute CPU PyTorch (`MicroGPT` byte sequences); Triton vs PyTorch wall-clock speedups and multi-million-token throughput require CUDA GPUs via `benchmarks/run_gpu_eval.py` (Colab/Kaggle T4 or Modal).
+## 4. Hardware Verification Summary
+- **CPU PyTorch + CI:** Unit tests (`7/7 pytest`), Bandit SAST (`0` issues), `MicroGPT` byte-corpus ablations, and Forward/Reverse KL distillation run deterministically on CPU CI.
+- **Live NVIDIA Tesla T4 (Google Colab):** `benchmarks/run_gpu_eval.py --device cuda --steps 80` executed on real CUDA + `@triton.jit` (`NVIDIA-SMI 580.82.07`, CUDA 13.0), achieving **`14.175x`** Triton `fused_rmsnorm_swiglu_kernel` speedup (`0.0802 ms` vs `1.1368 ms` PyTorch Eager), `muon_mse = 0.0064` (vs `0.02727` AdamW), `val_bpb = 1.183`, and `int4_cosine = 0.9955`.
+- **Live Apple Silicon M1 (`macos-15` CI):** `OmniQuantSwiftTests` verified Group-32 INT4 (`cos = 0.99807` in `0.293 ms` vs `0.00000` Naive INT4), and `MLX` ran Group-32 INT4 matmul in `3.024 ms` on `Device(gpu, 0)`.

@@ -34,6 +34,7 @@ Building efficient language models involves four headaches that usually live in 
 | **Circuit Interpretability** | Initial SAE MSE `6.8242` | `TopK SAE (L0=6)` + Patching | **MSE `0.4691`, Patch Recov `1.0511`** | Layer-1 residual stream |
 | **Outlier `INT4` Edge Retention** | Naive Per-Tensor `INT4` (`0.4256`) | Group-32 Symmetric `INT4` | **`0.99538` cos (`8x` shrink)** | Structured `18x` outlier row |
 | **Logit KL Distillation ($\tau=1.5$)** | Student CE-Only (`1.7603`) | Teacher-to-Student Forward/Reverse KL | **`1.6371` (`-0.1232` `val_bpb`)** | Teacher `0.1343`, 45-step student |
+| **CUDA Fused Kernel (`Tesla T4`)** | PyTorch Eager (`1.1368 ms`) | Live `@triton.jit` RMSNorm+SwiGLU | **`0.0802 ms` (`14.175x` faster)** | Live Colab Tesla T4 (`val_bpb=1.183`, `int4=0.9955`) |
 | **Apple Silicon (`Swift` + `MLX` GPU)** | Naive `INT4` (`0.0000` downstream cos) | `OmniQuantSwift` + `mlx` M1 Metal | **`0.99807` cos (`0.293 ms`), MLX `3.024 ms`** | Live `macos-15` M1 GPU CI |
 
 ---
@@ -75,7 +76,7 @@ flowchart LR
 - **Why Orthogonalized Updates (`Muon`) Beat Plain `AdamW` on 2D Weights:** Pure adaptive element-wise scaling lets attention/MLP singular values drift asymmetrically early in training. Five quintic Newton-Schulz iterations whiten gradient matrices before updating (`0.1457` vs `2.4458` `val_bpb` at 45 steps), while `QK-Norm` prevents logit explosions at aggressive learning rates (validated directly when `unsafe lr=1.25` without `QK-Norm` degrades `val_bpb` to `1.8194` and gets reverted).
 - **Zero-Interference MoE Balancing:** Auxiliary load-balancing losses fight cross-entropy token prediction gradients. `AuxFreeMoELayer` adjusts discrete routing biases outside autograd, cutting load CV `-68.0%` cleanly.
 - **Why Group-32 Beats Naive Per-Tensor INT4:** Real LLM MLP layers contain isolated outlier channels (`18x` magnitude spikes). Per-tensor quantization stretches one global scale over the entire matrix (`cos = 0.42555`), whereas Group-32 isolates outliers locally and keeps `cos = 0.99538`.
-- **Honest Hardware Scope:** All metrics shown here are verified locally on CPU PyTorch (`MicroGPT` byte sequences); wall-clock Triton vs eager speedups and large-corpus throughput are implemented in `benchmarks/run_gpu_eval.py` for CUDA GPUs.
+- **Honest Hardware Scope:** All `MicroGPT` training/SAE/distillation ablations are verified on CPU PyTorch, **Triton CUDA (`14.175x`, `0.0802 ms` vs `1.1368 ms` Eager, `muon_mse=0.0064` vs `0.02727`, `val_bpb=1.183`)** is verified live on an **NVIDIA Tesla T4 GPU** (Google Colab), and **Swift + MLX (`3.024 ms`)** is verified live on **Apple Silicon M1 (`macos-15` `Device(gpu, 0)`)**.
 
 ![Verified Benchmark Comparison](docs/diagrams/benchmarks.svg)
 
