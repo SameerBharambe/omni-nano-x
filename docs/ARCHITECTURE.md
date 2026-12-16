@@ -37,6 +37,10 @@ OmniNano-X unifies model optimization, inference memory shrinking, automated exp
 ### ADR-005: Layer-1 `TopK SAE` & Causal Activation Patching (`sae_interp.py`)
 - **Decision:** Enforce $L_0=6$ hard sparsity and unit-norm decoder renormalization; drops Layer-1 residual MSE **`6.8242 -> 0.4691`** with **`1.0511`** causal logit-difference recovery.
 
-### ADR-006: Group-32 INT4 Edge Quantization Under Outliers (`edge_quant.py`)
-- **Decision:** Partition weights into 32-element symmetric blocks rather than single per-tensor scaling.
+### ADR-006: Group-32 INT4 Edge Quantization, Swift Package & MLX Metal (`edge_quant.py`, `apple_silicon/`)
+- **Decision:** Partition weights into 32-element symmetric blocks rather than single per-tensor scaling, and ship both a native Swift package (`OmniQuantSwift` + `swift-quant-bench`) and Apple Silicon `MLX` Metal GPU runner (`apple_silicon/bench_mlx_metal.py`) validated on `macos-15`.
 - **Measured Result (`run_bench.py`):** Under `18x` structured outlier channels, Group-32 INT4 holds **`cos = 0.99538`** vs Naive Per-Tensor INT4 collapsing to **`0.42555`**.
+
+### ADR-007: Temperature-Scaled Forward & Reverse KL Distillation (`distill.py`)
+- **Decision:** Train a compressed 1-layer student (`n_embd=24`) from a 2-layer `MicroGPT` teacher (`n_embd=48`, `val_bpb = 0.1343`) via temperature-scaled Forward KL and Reverse KL ($\tau = 1.5$).
+- **Measured Result (`run_neural_bench.py`):** Forward KL drops student `val_bpb` from **`1.7603`** (CE-only) to **`1.6371`**, while Reverse KL reaches `1.7454`.
