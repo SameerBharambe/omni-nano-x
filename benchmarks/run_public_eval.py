@@ -8,12 +8,13 @@ import math
 import sys
 from pathlib import Path
 
+import numpy as np
 import torch
 import torch.nn.functional as F
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from omni_nano_x.edge_quant import _cosine, _group_quantize
+from omni_nano_x.edge_quant import profile_edge_quantization
 from omni_nano_x.gpt_model import MicroGPT, _newton_schulz_5
 
 
@@ -149,9 +150,10 @@ def run_wikitext_eval(steps: int = 80, device: str = "auto") -> dict[str, object
         teacher=teacher,
     )
 
-    w_np = teacher.blocks[0].mlp.w_gate.weight.detach().cpu().numpy()
-    q_int4 = _group_quantize(w_np, qmax=7, group_size=32)
-    int4_cos = round(_cosine(w_np, q_int4), 5)
+    w_np = teacher.blocks[0].mlp.w_gate.weight.detach().cpu().numpy().T
+    x_probe = np.random.default_rng(42).normal(size=(32, w_np.shape[0])).astype(np.float32)
+    q_prof = profile_edge_quantization(w_np, x_probe, bits=4)
+    int4_cos = q_prof.cosine_retention
 
     return {
         "dataset": "Salesforce/wikitext (wikitext-2-raw-v1)",
